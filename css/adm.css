@@ -1,0 +1,62 @@
+/* Examen de admisión: piezas propias sobre tablero.css (misma paleta UNEMI, solo naranja y azul).
+   Naranja = no alcanza el mínimo de 500 puntos (art. 20); azul = alcanza el mínimo. */
+:root {
+  --bajo:#ea7d06; --bajo-lt:#fde7cc; --alto:#335f7f; --alto-lt:#e2eef5;
+  --mal:#ea7d06; --mal-lt:#fde7cc; --seg:#335f7f; --seg-lt:#e9eef2;
+}
+
+/* embudo */
+.embudo { display:flex; flex-direction:column; gap:9px; }
+.eslab { display:grid; grid-template-columns:minmax(150px,210px) 1fr 120px; gap:10px; align-items:center; }
+.eslab .el { font-size:12.5px; color:var(--ink2); line-height:1.25; }
+.eslab .el small { display:block; color:var(--ink3); font-size:11px; }
+.eslab .eb { height:24px; background:var(--paper3); border-radius:4px; overflow:hidden; }
+.eslab .eb i { display:block; height:100%; border-radius:0 4px 4px 0; }
+.eslab .ev { font-size:13px; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; }
+.eslab .ev small { display:block; font-weight:400; color:var(--ink3); font-size:11px; }
+
+/* histograma de rangos */
+.histo { display:flex; align-items:flex-end; gap:6px; height:190px; padding:4px 2px 0; border-bottom:1px solid var(--edge2); position:relative; }
+.histo .hcol { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; }
+.histo .hcol b { font-size:11px; color:var(--ink2); font-variant-numeric:tabular-nums; margin-bottom:3px; }
+.histo .hcol i { display:block; width:100%; border-radius:4px 4px 0 0; min-height:2px; }
+.histo-x { display:flex; gap:6px; margin-top:4px; }
+.histo-x span { flex:1; text-align:center; font-size:10.5px; color:var(--ink3); }
+.histo .corte { position:absolute; top:0; bottom:0; border-left:2px dashed var(--ink); opacity:.7; }
+.histo .corte span { position:absolute; top:-2px; left:5px; font-size:10.5px; font-weight:700; color:var(--ink); white-space:nowrap; }
+
+/* barra apilada bajo / sobre el mínimo */
+.dual { display:flex; height:14px; border-radius:4px; overflow:hidden; background:var(--paper3); gap:2px; }
+.dual i { display:block; height:100%; }
+
+/* mapa de calor carrera × materia */
+table.calor { border-collapse:separate; border-spacing:3px; width:100%; font-size:12px; font-variant-numeric:tabular-nums; }
+table.calor th { font-size:10.5px; letter-spacing:.05em; text-transform:uppercase; color:var(--ink3); font-weight:700; text-align:center; padding:4px; }
+table.calor th.rc { text-align:left; text-transform:none; letter-spacing:0; font-size:12px; color:var(--ink2); font-weight:400; white-space:normal; min-width:220px; }
+table.calor td { text-align:center; padding:6px 4px; border-radius:5px; font-weight:700; min-width:70px; }
+table.calor tr[data-car] { cursor:pointer; }
+table.calor tr[data-car]:hover th.rc { color:var(--ink); font-weight:700; }
+table.calor td.na { background:var(--paper2); color:var(--ink3); font-weight:400; }
+
+/* filas clicables */
+table.res tr[data-car] { cursor:pointer; }
+table.res tr[data-car]:hover td { background:var(--paper2); }
+table.res tr.sel td { background:var(--acento-lt); }
+.hrow[data-car] { cursor:pointer; border-radius:5px; padding:3px 5px; margin:-3px -5px; }
+.hrow[data-car]:hover { background:var(--paper2); }
+.hrow[data-fac], .hrow[data-mod] { cursor:pointer; border-radius:5px; padding:3px 5px; margin:-3px -5px; }
+.hrow[data-fac]:hover, .hrow[data-mod]:hover { background:var(--paper2); }
+.hrow .hl small { color:var(--ink3); font-size:11px; }
+.supr { font-size:10.5px; font-weight:700; color:var(--ink3); background:var(--paper3); border-radius:10px; padding:1px 7px; white-space:nowrap; }
+
+/* selector de perfil */
+.segbtns.perfil { margin-bottom:12px; }
+.nota-pie { font-size:11.5px; color:var(--ink3); margin-top:8px; line-height:1.4; }
+.cols-dia { display:flex; align-items:flex-end; gap:10px; height:150px; border-bottom:1px solid var(--edge2); }
+.cols-dia div { flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; }
+.cols-dia div b { font-size:11px; margin-bottom:3px; font-variant-numeric:tabular-nums; }
+.cols-dia div i { display:block; width:70%; background:var(--az-4); border-radius:4px 4px 0 0; min-height:2px; }
+.cols-dia-x { display:flex; gap:10px; margin-top:4px; }
+.cols-dia-x span { flex:1; text-align:center; font-size:10.5px; color:var(--ink3); }
+.horas { gap:3px; }
+.horas div i { width:100%; }

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard del Examen de Admisión - UNEMI</title>
+<!-- Diseño: el mismo de los dashboards académicos de la DIPA (css/tablero.css, copiado sin cambios de
+     Dashboard_Academico_Perfil). Lo propio del examen de admisión está en css/adm.css. -->
+<!-- ?v=: cambiarlo al publicar cambios, para que el navegador no use la copia en caché -->
+<link rel="stylesheet" href="css/tablero.css?v=20261214a">
+<link rel="stylesheet" href="css/adm.css?v=20261214a">
+</head>
+<body>
+
+<header class="appbar">
+  <img class="appbar-logo" src="img/logo-vicerrectorado.png"
+       alt="UNEMI - Vicerrectorado Académico de Formación de Grado">
+  <div class="appbar-titulo">
+    <h1>Resultados del Examen de Admisión</h1>
+    <p>Universidad Estatal de Milagro · proceso de admisión 2S 2026</p>
+  </div>
+  <div class="filters">
+    <div class="fld"><label for="fFac">Facultad</label><select id="fFac"></select></div>
+    <div class="fld"><label for="fMod">Modalidad</label><select id="fMod"></select></div>
+    <div class="fld"><label for="fCar">Carrera</label><select id="fCar"></select></div>
+    <div class="fld"><label for="fPer">Periodo</label><select id="fPer" disabled></select></div>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="side">
+    <nav aria-label="Vistas del dashboard"><ul class="nav" id="nav"></ul></nav>
+  </aside>
+  <main class="main">
+    <div class="body" id="vista"></div>
+  </main>
+</div>
+
+<footer class="sitefooter">
+  <p class="fuente">Fuente: Sistema de Gestión Académica (postulantes, opciones de carrera, estado, perfil y puntaje oficial del examen) y plataforma Moodle del aula de admisión (puntaje por materia y aplicación), proceso de admisión 2S 2026. Corte de datos: 14-12-2026.</p>
+  <img src="img/logo-dipa-blanco.png" alt="DIPA - Dirección de Innovación de Procesos Académicos">
+</footer>
+
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script src="data/adm-data.js?v=20261214a"></script>
+<script src="js/app.js?v=20261214a"></script>
+</body>
+</html>
