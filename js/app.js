@@ -255,7 +255,7 @@
     h += `<div class="grid2 wl">${panel(P.nombre, `<div class="tbl-wrap"><table class="res"><thead><tr><th>${P.nombre}</th><th class="n">Inscritos</th><th class="n">Habilitados</th><th class="n">Rindieron</th><th class="n">% rindió</th><th class="n">≥ ${MIN}</th><th class="n">% ≥ ${MIN}</th><th class="n">Promedio</th></tr></thead><tbody>${filas}</tbody></table></div>`,
       "Grupos con menos de 10 inscritos se agrupan en «Otros»; con menos de 10 que rindieron, no se publican sus resultados.", D.periodo)}
       ${panel(`% con ${MIN} o más`, barraMin(barras, "data-g"), "Sobre quienes rindieron.", D.periodo)}</div>`;
-    h += `<p class="nota-pie">Condición socioeconómica y vulnerabilidad son marcas del SGA usadas para el puntaje adicional por acciones afirmativas. Provincia «Sin dato»: el SGA no registra la provincia del postulante.</p>`;
+    h += `<p class="nota-pie">Condición socioeconómica y vulnerabilidad son marcas del SGA usadas para el puntaje adicional por acciones afirmativas. Provincia «Sin dato»: el SGA no registra la provincia del postulante. Los postulantes con discapacidad rindieron formas adaptadas del examen en aulas específicas (ajustes razonables del art. 18 del Reglamento): sus resultados no son comparables con los del examen general.</p>`;
     return h;
   }
 
@@ -272,7 +272,7 @@
       ${kpi("Postulantes con alguna sin responder", n0(a.con_sin_resp), `${pct(pr(a.con_sin_resp, a.preguntas / 50))} de quienes rindieron`, "users")}</div>`;
     h += `<div class="grid2">${panel("Intentos finalizados por día", `<div class="cols-dia">${dias.map(d => `<div data-tip="${esc(`${fd(d[0])}: ${n0(d[1])} intentos`)}"><b>${n0(d[1])}</b><i style="height:${82 * d[1] / md}%"></i></div>`).join("")}</div><div class="cols-dia-x">${dias.map(d => `<span>${fd(d[0])}</span>`).join("")}</div>`, "Fecha de finalización del intento.", D.periodo)}
       ${panel("Intentos finalizados por hora", `<div class="cols-dia horas">${horas.map(x => `<div data-tip="${esc(`${x[0]}:00 a ${x[0]}:59: ${n0(x[1])} intentos`)}"><i style="height:${mh ? 90 * x[1] / mh : 0}%"></i></div>`).join("")}</div><div class="cols-dia-x">${horas.map(x => `<span>${x[0] % 3 ? "" : x[0]}</span>`).join("")}</div>`, "Hora de finalización del intento (hora de Ecuador).", D.periodo)}</div>`;
-    h += `<div class="aviso-info"><b>Sin examen</b><span>${n0(a.sin_examen_final500)} habilitados sin intento del examen tienen, aun así, un puntaje de postulación de ${MIN} o más por su nota de grado y el puntaje adicional; sin examen no cumplen el mínimo del art. 20.</span></div>`;
+    h += `<div class="aviso-info"><b>Sin examen</b><span>El SGA registra el puntaje de postulación de todos los habilitados: en quienes no rindieron, corresponde a la nota de grado y al puntaje adicional, con el examen en cero. Así, ${n0(a.sin_examen_final500)} habilitados sin examen registran ${MIN} o más, aunque no alcanzan el mínimo de ${MIN} puntos en el examen (art. 20).</span></div>`;
     return h;
   }
 
