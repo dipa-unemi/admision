@@ -1,4 +1,4 @@
-/* Dashboard del Examen de Admisión - UNEMI
+/* Dashboard del Proceso de Admisión - UNEMI
    Datos: window.ADM_DATA (data/adm-data.js, generado por scripts/exportar_dashboard.py; solo agregados).
    Diseño: componentes de css/tablero.css (dashboards académicos DIPA) + css/adm.css. */
 (function () {
@@ -59,10 +59,10 @@
   const actual = () => carSel() || ambito() || { ins: 0, hab: 0, rin: 0, supr: true };
   function etiqueta() {
     const c = carSel();
-    if (c) return `${esc(carNom(c))} · ${c.fac}`;
+    if (c) return `${esc(carNom(c))} | ${c.fac}`;
     const p = [st.fac ? facNom(st.fac) : "Todas las facultades"];
     if (st.mod) p.push(`modalidad ${st.mod.toLowerCase()}`);
-    return esc(p.join(" · "));
+    return esc(p.join(" | "));
   }
 
   // ------------------------------------------------------------ filtros
@@ -125,7 +125,7 @@
   // ------------------------------------------------------------ piezas
   function kpis(x) {
     return `<div class="kpis k5">
-      ${kpi("Inscritos", n0(x.ins), `${n0(x.nr)} no registrados · ${n0(x.nh)} no habilitados`, "users", "Postulantes únicos inscritos en el SGA, según su primera opción de carrera.")}
+      ${kpi("Inscritos", n0(x.ins), `${n0(x.nr)} no registrados | ${n0(x.nh)} no habilitados`, "users", "Postulantes únicos inscritos en el SGA, según su primera opción de carrera.")}
       ${kpi("Habilitados", n0(x.hab), `${pct(pr(x.hab, x.ins))} de los inscritos`, "users", "Postulantes con estado Habilitado en el SGA (incluye a los condicionados): pueden rendir el examen.")}
       ${kpi("Rindieron el examen", n0(x.rin), `${pct(pr(x.rin, x.hab))} de los habilitados`, "chart", "Habilitados con un intento finalizado del examen en Moodle.")}
       ${kpi(`Alcanzaron ${MIN} o más`, x.supr ? "—" : n0(x.sob), x.supr ? SUPR : `${pct(pr(x.sob, x.rin))} de quienes rindieron`, "target", `Art. 20 del Reglamento de Admisión y Nivelación: mínimo ${MIN} de 1.000 puntos para continuar en el proceso.`)}
@@ -161,7 +161,7 @@
     return '<div class="hb">' + D.materias.map(m => {
       const v = x.mat[m.clave];
       return `<div class="hrow" data-tip="${esc(`<div class="tt">${m.nombre}</div><div class="r"><b>${pct(v)}</b>&nbsp;<span>de logro (${f1(v * m.maximo / 100)} de ${m.maximo} puntos)</span></div><div class="nota">${m.preguntas} preguntas de 20 puntos</div>`)}">
-        <span class="hl">${m.nombre} <small>${m.preguntas} preguntas · ${m.maximo} pts</small></span><span class="hv">${pct(v)}</span>
+        <span class="hl">${m.nombre} <small>${m.preguntas} preguntas | ${m.maximo} pts</small></span><span class="hv">${pct(v)}</span>
         <span class="ht"><span class="hf" style="width:${v}%;background:${v < 50 ? "var(--bajo)" : "var(--alto)"}"></span><span class="hg" style="left:50%"></span></span></div>`;
     }).join("") + "</div>";
   }
@@ -170,7 +170,7 @@
   // ------------------------------------------------------------ vistas
   function vGeneral() {
     const x = actual();
-    let h = vhead("general", "Vista general del examen de admisión", `${etiqueta()} · periodo ${D.periodo}`);
+    let h = vhead("general", "Vista general del examen de admisión", `${etiqueta()} | periodo ${D.periodo}`);
     h += `<div class="aviso-info"><b>Cómo leer</b><span>Cada postulante se cuenta una vez, en la carrera de su primera opción. El examen vale 1.000 puntos y el mínimo para continuar en el proceso es ${MIN} (art. 20 del Reglamento de Admisión y Nivelación). Pulse una facultad, una modalidad o una carrera para filtrar todo el tablero.</span></div>`;
     h += kpis(x);
     h += `<div class="grid2">${panel("Del registro al examen", embudo(x), "Cada barra se mide sobre los inscritos; a la derecha, el porcentaje frente al paso anterior.", D.periodo)}
@@ -198,7 +198,7 @@
 
   function vCarreras() {
     const cs = carrerasFiltradas().slice().sort((a, b) => (a.supr ? 1 : 0) - (b.supr ? 1 : 0) || pr(a.sob, a.rin) - pr(b.sob, b.rin));
-    let h = vhead("carrera", "Resultados por carrera", `${st.fac ? esc(facNom(st.fac)) : "Todas las facultades"}${st.mod ? " · modalidad " + st.mod.toLowerCase() : ""} · ordenadas de menor a mayor % con ${MIN} o más`);
+    let h = vhead("carrera", "Resultados por carrera", `${st.fac ? esc(facNom(st.fac)) : "Todas las facultades"}${st.mod ? " | modalidad " + st.mod.toLowerCase() : ""} | ordenadas de menor a mayor % con ${MIN} o más`);
     const c = carSel();
     if (c) h += kpis(c) + `<div class="grid2">${panel("Del registro al examen", embudo(c), "", carNom(c))}${panel("Logro por materia", materias(c), "", carNom(c))}</div>`;
     const filas = cs.map(k => {
@@ -215,9 +215,9 @@
 
   function vMaterias() {
     const x = actual(), cs = carrerasFiltradas().slice().sort((a, b) => a.car.localeCompare(b.car));
-    let h = vhead("mat", "Materias del examen", `${etiqueta()} · 50 preguntas de 20 puntos: Matemáticas y Lógica 13, Lenguaje y Comunicación 13, Ciencias Naturales 12, Ciencias Sociales e Historia 12`);
+    let h = vhead("mat", "Materias del examen", `${etiqueta()} | 50 preguntas de 20 puntos: Matemáticas y Lógica 13, Lenguaje y Comunicación 13, Ciencias Naturales 12, Ciencias Sociales e Historia 12`);
     h += panel("Logro por materia", materias(x), "% de logro = puntaje promedio ÷ puntaje máximo de la materia.", D.periodo);
-    const filas = cs.map(c => `<tr data-car="${esc(c.id)}"><th class="rc">${esc(c.car)} <small style="color:var(--ink3)">${c.mod.toLowerCase()} · ${c.fac}</small></th>` +
+    const filas = cs.map(c => `<tr data-car="${esc(c.id)}"><th class="rc">${esc(c.car)} <small style="color:var(--ink3)">${c.mod.toLowerCase()} | ${c.fac}</small></th>` +
       D.materias.map(m => c.supr ? '<td class="na">n &lt; 10</td>' : `<td style="${colorLogro(c.mat[m.clave])}">${f1(c.mat[m.clave])}</td>`).join("") +
       (c.supr ? '<td class="na">—</td>' : `<td style="${colorLogro(c.prom / 10)}">${f1(c.prom / 10)}</td>`) + "</tr>").join("");
     const ley = `<div class="legend"><span><i class="box" style="background:#ea7d06"></i>menos de 40%</span><span><i class="box" style="background:#fbc690"></i>40 a 49%</span><span><i class="box" style="background:#e2eef5;border:1px solid var(--edge2)"></i>50 a 59%</span><span><i class="box" style="background:#4597bf"></i>60 a 69%</span><span><i class="box" style="background:#1c3247"></i>70% o más</span></div>`;
@@ -228,7 +228,7 @@
 
   function vPuntajes() {
     const x = actual();
-    let h = vhead("dist", "Distribución de puntajes", `${etiqueta()} · mínimo ${MIN} puntos para continuar (art. 20)`);
+    let h = vhead("dist", "Distribución de puntajes", `${etiqueta()} | mínimo ${MIN} puntos para continuar (art. 20)`);
     h += panel("Postulantes por rango de puntaje", histograma(x), "Porcentaje de quienes rindieron en cada rango de 100 puntos.", D.periodo);
     if (!x.supr) {
       const t = `<table class="res"><tbody><tr><td>Puntaje promedio</td><td class="n">${f1(x.prom)}</td></tr><tr><td>Mediana</td><td class="n">${f1(x.med)}</td></tr>
@@ -247,7 +247,7 @@
   const DIMS = [["genero", "Género"], ["etnia", "Etnia"], ["discapacidad_si", "Discapacidad"], ["discapacidad", "Tipo de discapacidad"], ["condicionsocioecon", "Condición socioeconómica"], ["vulnerable", "Vulnerabilidad"], ["cuadrohonor", "Cuadro de honor"], ["provincia", "Provincia"]];
   function vPerfil() {
     const a = carSel() ? ambito(carSel().fac, carSel().mod) : ambito();
-    let h = vhead("users", "Perfil del postulante", `${carSel() ? `${esc(carSel().fac)} · modalidad ${carSel().mod.toLowerCase()} (el perfil no se desagrega por carrera)` : etiqueta()} · datos del SGA`);
+    let h = vhead("users", "Perfil del postulante", `${carSel() ? `${esc(carSel().fac)} | modalidad ${carSel().mod.toLowerCase()} (el perfil no se desagrega por carrera)` : etiqueta()} | datos del SGA`);
     h += `<div class="segbtns perfil">${DIMS.map(([k, t]) => `<button type="button" class="segbtn ${st.dim === k ? "on" : ""}" data-dim="${k}">${t}</button>`).join("")}</div>`;
     const P = a.perfil[st.dim];
     const filas = P.grupos.map(g => `<tr><td class="ind">${esc(g.g)}</td><td class="n">${n0(g.ins)}</td><td class="n">${n0(g.hab)}</td><td class="n">${n0(g.rin)}</td><td class="n">${pct(pr(g.rin, g.hab))}</td>
@@ -262,9 +262,9 @@
 
   function vApl() {
     const a = carSel() ? ambito(carSel().fac, carSel().mod).apl : ambito().apl;
-    let h = vhead("apl", "Aplicación del examen", `${carSel() ? esc(carSel().fac) + " · modalidad " + carSel().mod.toLowerCase() : etiqueta()} · EXAMEN ADMISIÓN 2S.2026 en el aula virtual de admisión (Moodle)`);
+    let h = vhead("apl", "Aplicación del examen", `${carSel() ? esc(carSel().fac) + " | modalidad " + carSel().mod.toLowerCase() : etiqueta()} | EXAMEN ADMISIÓN 2S.2026 en el aula virtual de admisión (Moodle)`);
     if (!a) return h + '<div class="empty"><b>Sin datos publicables</b>Menos de 10 postulantes rindieron en esta selección.</div>';
-    h += `<div class="kpis k3">${kpi("Aulas virtuales", D.config.aulas, `${D.config.limite_min[0]} minutos · un intento · duración promedio ${f1(D.config.duracion_prom)} min`, "apl", "Todas las aulas tuvieron la misma configuración: tiempo máximo, un solo intento, una pregunta por página y navegación secuencial.")}
+    h += `<div class="kpis k3">${kpi("Aulas virtuales", D.config.aulas, `${D.config.limite_min[0]} minutos | un intento | duración promedio ${f1(D.config.duracion_prom)} min`, "apl", "Todas las aulas tuvieron la misma configuración: tiempo máximo, un solo intento, una pregunta por página y navegación secuencial.")}
       ${kpi("Preguntas sin responder", n0(a.sin_resp), `${pct(pr(a.sin_resp, a.preguntas))} de ${n0(a.preguntas)} preguntas`, "alert", "Preguntas del intento que el postulante dejó sin respuesta (se califican con 0).")}
       ${kpi("Postulantes con alguna sin responder", n0(a.con_sin_resp), `${pct(pr(a.con_sin_resp, a.preguntas / 50))} de quienes rindieron`, "users")}</div>`;
     const C = D.config;

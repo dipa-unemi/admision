@@ -1,4 +1,4 @@
-# Dashboard del Examen de Admisión - UNEMI
+# Dashboard del Proceso de Admisión - UNEMI
 
 Tablero de resultados del examen de admisión de la Universidad Estatal de Milagro,
 proceso 2S 2026: 38.536 postulantes inscritos en 44 carreras de las cuatro facultades,
