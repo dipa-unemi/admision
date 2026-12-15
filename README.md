@@ -15,7 +15,7 @@ en modalidad en línea, presencial, semipresencial e híbrida.
 | 2. Materias del examen | Logro en Matemáticas y Lógica, Lenguaje y Comunicación, Ciencias Naturales y Ciencias Sociales e Historia, con un mapa de calor carrera × materia |
 | 3. Distribución de puntajes | Postulantes por rango de 100 puntos, estadísticos del puntaje y resultado del examen según la nota de grado del bachillerato |
 | 4. Perfil del postulante | Resultados por género, etnia, discapacidad, condición socioeconómica, vulnerabilidad, cuadro de honor y provincia |
-| 5. Aplicación del examen | Días y horas en que se rindió el examen y preguntas sin responder |
+| 5. Aplicación del examen | Configuración del examen, resultados por tipo de aula virtual y preguntas sin responder |
 | Metodología | Fuentes, criterios y definiciones |
 
 ## Cómo se usa
@@ -35,8 +35,7 @@ en modalidad en línea, presencial, semipresencial e híbrida.
 
 - Cada postulante se cuenta una vez, en la carrera de su **primera opción**.
 - Solo los postulantes **habilitados** (incluidos los condicionados) pueden rendir el
-  examen. El puntaje es el oficial registrado en el SGA; el puntaje por materia sale del
-  aula virtual de admisión (Moodle).
+  examen. El puntaje por materia sale del aula virtual de admisión (Moodle).
 - El mínimo para continuar en el proceso es de **500 de 1.000 puntos** (art. 20 del
   Reglamento de Admisión y Nivelación de la UNEMI).
 

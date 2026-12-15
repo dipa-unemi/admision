@@ -129,7 +129,7 @@
       ${kpi("Habilitados", n0(x.hab), `${pct(pr(x.hab, x.ins))} de los inscritos`, "users", "Postulantes con estado Habilitado en el SGA (incluye a los condicionados): pueden rendir el examen.")}
       ${kpi("Rindieron el examen", n0(x.rin), `${pct(pr(x.rin, x.hab))} de los habilitados`, "chart", "Habilitados con un intento finalizado del examen en Moodle.")}
       ${kpi(`Alcanzaron ${MIN} o más`, x.supr ? "—" : n0(x.sob), x.supr ? SUPR : `${pct(pr(x.sob, x.rin))} de quienes rindieron`, "target", `Art. 20 del Reglamento de Admisión y Nivelación: mínimo ${MIN} de 1.000 puntos para continuar en el proceso.`)}
-      ${kpi("Puntaje promedio", x.supr ? "—" : f1(x.prom) + '<small> /1000</small>', x.supr ? SUPR : `mediana ${f1(x.med)}`, "chart", "Puntaje oficial del examen registrado en el SGA, promedio de quienes rindieron.")}
+      ${kpi("Puntaje promedio", x.supr ? "—" : f1(x.prom) + '<small> /1000</small>', x.supr ? SUPR : `mediana ${f1(x.med)}`, "chart", "Puntaje del examen (sobre 1.000), promedio de quienes rindieron.")}
     </div>`;
   }
   function embudo(x) {
@@ -238,7 +238,7 @@
       const g = a ? `<table class="res"><thead><tr><th>Nota de grado</th><th class="n">Rindieron</th><th class="n">Promedio examen</th><th class="n">% ≥ ${MIN}</th></tr></thead><tbody>` +
         a.grado.map(r => `<tr><td>${r.g}</td><td class="n">${n0(r.rin)}</td><td class="n">${r.supr ? SUPR : f1(r.prom)}</td><td class="n">${r.supr ? "—" : pct(pr(r.sob, r.rin))}</td></tr>`).join("") +
         `</tbody></table><p class="nota-pie">Correlación entre la nota de grado y el puntaje del examen: ${f2(a.corr)}${carSel() ? " (ámbito de la facultad y modalidad de la carrera)" : ""}.</p>` : "";
-      h += `<div class="grid2">${panel("Estadísticos", t, "Puntaje oficial del examen (SGA). Puntaje de postulación: 50% nota de grado + 50% examen + puntaje adicional por acciones afirmativas.", D.periodo)}
+      h += `<div class="grid2">${panel("Estadísticos", t, "Puntaje del examen sobre 1.000. Puntaje de postulación: 50% nota de grado + 50% examen + puntaje adicional por acciones afirmativas.", D.periodo)}
         ${panel("Resultado del examen según la nota de grado", g, "La nota de grado del bachillerato es el otro componente del puntaje de postulación.", D.periodo)}</div>`;
     }
     return h;
@@ -264,15 +264,9 @@
     const a = carSel() ? ambito(carSel().fac, carSel().mod).apl : ambito().apl;
     let h = vhead("apl", "Aplicación del examen", `${carSel() ? esc(carSel().fac) + " · modalidad " + carSel().mod.toLowerCase() : etiqueta()} · EXAMEN ADMISIÓN 2S.2026 en el aula virtual de admisión (Moodle)`);
     if (!a) return h + '<div class="empty"><b>Sin datos publicables</b>Menos de 10 postulantes rindieron en esta selección.</div>';
-    const dias = Object.entries(a.dia), md = Math.max(...dias.map(d => d[1]));
-    const horas = []; for (let i = 0; i < 24; i++) horas.push([i, a.hora[i] || 0]);
-    const mh = Math.max(...horas.map(x => x[1]));
-    const fd = s => { const [y, m, d] = s.split("-"); return `${d}-${m}`; };
-    h += `<div class="kpis k3">${kpi("Días de aplicación", dias.length, `${fd(dias[0][0])} al ${fd(dias[dias.length - 1][0])} de 2026`, "apl")}
+    h += `<div class="kpis k3">${kpi("Aulas virtuales", D.config.aulas, `${D.config.limite_min[0]} minutos · un intento · duración promedio ${f1(D.config.duracion_prom)} min`, "apl", "Todas las aulas tuvieron la misma configuración: tiempo máximo, un solo intento, una pregunta por página y navegación secuencial.")}
       ${kpi("Preguntas sin responder", n0(a.sin_resp), `${pct(pr(a.sin_resp, a.preguntas))} de ${n0(a.preguntas)} preguntas`, "alert", "Preguntas del intento que el postulante dejó sin respuesta (se califican con 0).")}
       ${kpi("Postulantes con alguna sin responder", n0(a.con_sin_resp), `${pct(pr(a.con_sin_resp, a.preguntas / 50))} de quienes rindieron`, "users")}</div>`;
-    h += `<div class="grid2">${panel("Intentos finalizados por día", `<div class="cols-dia">${dias.map(d => `<div data-tip="${esc(`${fd(d[0])}: ${n0(d[1])} intentos`)}"><b>${n0(d[1])}</b><i style="height:${82 * d[1] / md}%"></i></div>`).join("")}</div><div class="cols-dia-x">${dias.map(d => `<span>${fd(d[0])}</span>`).join("")}</div>`, "Fecha de finalización del intento.", D.periodo)}
-      ${panel("Intentos finalizados por hora", `<div class="cols-dia horas">${horas.map(x => `<div data-tip="${esc(`${x[0]}:00 a ${x[0]}:59: ${n0(x[1])} intentos`)}"><i style="height:${mh ? 90 * x[1] / mh : 0}%"></i></div>`).join("")}</div><div class="cols-dia-x">${horas.map(x => `<span>${x[0] % 3 ? "" : x[0]}</span>`).join("")}</div>`, "Hora de finalización del intento (hora de Ecuador).", D.periodo)}</div>`;
     const C = D.config;
     const filasA = D.aulas.map(x => `<tr><td class="ind">${esc(x.tipo)}</td><td class="n">${x.aulas}</td><td class="n">${n0(x.rindieron)}</td>
       <td class="n">${x.supr ? (x.rindieron < D.umbral ? SUPR : SUPRC) : n0(x.sobre_min)}</td><td class="n"><b>${x.supr ? "—" : pct(x.pct_sobre_min)}</b></td><td class="n">${x.supr ? "—" : f1(x.promedio)}</td><td class="n">${f1(x.duracion_prom)}</td></tr>`).join("");
@@ -285,11 +279,11 @@
 
   function vMet() {
     return vhead("met", "Metodología", "Fuentes, criterios y definiciones") + panel("Fuentes y criterios", `<div class="lectura" style="background:none;border:0;padding:0"><ul>
-      <li><b>Fuentes:</b> Sistema de Gestión Académica (SGA): postulantes, opciones de carrera, estado, perfil, nota de grado, puntaje oficial del examen y puntaje de postulación. Moodle del aula de admisión (EXAMEN ADMISIÓN 2S.2026): puntaje por materia, preguntas sin responder, fecha y hora. Corte: ${D.corte}.</li>
+      <li><b>Fuentes:</b> Sistema de Gestión Académica (SGA): postulantes, opciones de carrera, estado, perfil, nota de grado, puntaje del examen y puntaje de postulación. Moodle del aula de admisión (EXAMEN ADMISIÓN 2S.2026): puntaje por materia, preguntas sin responder y configuración del examen. Corte: ${D.corte}.</li>
       <li><b>Unidad de análisis:</b> postulante único. Carrera, facultad y modalidad son las de la primera opción de postulación.</li>
       <li><b>Estados:</b> Habilitado (incluye a los condicionados) puede rendir el examen; No registrado y No habilitado no lo rinden.</li>
       <li><b>Rindieron:</b> habilitados con un intento finalizado del examen. Los porcentajes de puntaje se calculan sobre quienes rindieron.</li>
-      <li><b>Examen:</b> 50 preguntas de 20 puntos (1.000 en total): Matemáticas y Lógica 13 (260), Lenguaje y Comunicación 13 (260), Ciencias Naturales 12 (240) y Ciencias Sociales e Historia 12 (240). Se usa el puntaje oficial registrado en el SGA.</li>
+      <li><b>Examen:</b> 50 preguntas de 20 puntos (1.000 en total): Matemáticas y Lógica 13 (260), Lenguaje y Comunicación 13 (260), Ciencias Naturales 12 (240) y Ciencias Sociales e Historia 12 (240).</li>
       <li><b>Aulas:</b> ${D.config.aulas} aulas virtuales con la misma configuración (${D.config.limite_min[0]} minutos, un intento, navegación secuencial): 36 del examen general, una para residentes en el exterior y una para residentes en Galápagos (mismo examen, en un horario acorde con su zona horaria), y aulas con formas distintas del examen para postulantes con discapacidad (intelectual, visual y auditiva) y personas privadas de la libertad.</li>
       <li><b>Mínimo:</b> ${MIN} de 1.000 puntos para continuar en el proceso de admisión (art. 20 del Reglamento de Admisión y Nivelación de la UNEMI).</li>
       <li><b>Puntaje de postulación:</b> 50% nota de grado (sobre 1.000) + 50% examen + puntaje adicional por acciones afirmativas (arts. 23 y 27).</li>
