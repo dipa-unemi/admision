@@ -15,6 +15,7 @@
   const pct = x => x == null ? "—" : f1(x) + "%";
   const pr = (a, b) => b ? 100 * a / b : null;
   const SUPR = '<span class="supr" data-tip="Menos de 10 postulantes rindieron el examen en este grupo: sus resultados no se publican para proteger la confidencialidad.">n &lt; 10</span>';
+  const SUPRC = '<span class="supr" data-tip="No se publica para que el resultado de un grupo con menos de 10 postulantes no pueda deducirse restando del total (supresión complementaria).">reservado</span>';
   const facNom = k => (D.facultades.find(f => f.clave === k) || {}).nombre || k;
   const carNom = c => `${c.car} (${c.mod.toLowerCase()})`;
   const ico = {
@@ -272,6 +273,12 @@
       ${kpi("Postulantes con alguna sin responder", n0(a.con_sin_resp), `${pct(pr(a.con_sin_resp, a.preguntas / 50))} de quienes rindieron`, "users")}</div>`;
     h += `<div class="grid2">${panel("Intentos finalizados por día", `<div class="cols-dia">${dias.map(d => `<div data-tip="${esc(`${fd(d[0])}: ${n0(d[1])} intentos`)}"><b>${n0(d[1])}</b><i style="height:${82 * d[1] / md}%"></i></div>`).join("")}</div><div class="cols-dia-x">${dias.map(d => `<span>${fd(d[0])}</span>`).join("")}</div>`, "Fecha de finalización del intento.", D.periodo)}
       ${panel("Intentos finalizados por hora", `<div class="cols-dia horas">${horas.map(x => `<div data-tip="${esc(`${x[0]}:00 a ${x[0]}:59: ${n0(x[1])} intentos`)}"><i style="height:${mh ? 90 * x[1] / mh : 0}%"></i></div>`).join("")}</div><div class="cols-dia-x">${horas.map(x => `<span>${x[0] % 3 ? "" : x[0]}</span>`).join("")}</div>`, "Hora de finalización del intento (hora de Ecuador).", D.periodo)}</div>`;
+    const C = D.config;
+    const filasA = D.aulas.map(x => `<tr><td class="ind">${esc(x.tipo)}</td><td class="n">${x.aulas}</td><td class="n">${n0(x.rindieron)}</td>
+      <td class="n">${x.supr ? (x.rindieron < D.umbral ? SUPR : SUPRC) : n0(x.sobre_min)}</td><td class="n"><b>${x.supr ? "—" : pct(x.pct_sobre_min)}</b></td><td class="n">${x.supr ? "—" : f1(x.promedio)}</td><td class="n">${f1(x.duracion_prom)}</td></tr>`).join("");
+    h += panel("Resultados por tipo de aula virtual", `<div class="tbl-wrap"><table class="res"><thead><tr><th>Tipo de aula</th><th class="n">Aulas</th><th class="n">Rindieron</th><th class="n">≥ ${MIN}</th><th class="n">% ≥ ${MIN}</th><th class="n">Promedio</th><th class="n">Duración promedio (min)</th></tr></thead><tbody>${filasA}</tbody></table></div>
+      <p class="nota-pie">Las ${C.aulas} aulas tuvieron la misma configuración: ${C.limite_min[0]} minutos, un solo intento, una pregunta por página y navegación secuencial; duración promedio ${f1(C.duracion_prom)} minutos. Las aulas específicas aplicaron formas distintas del examen (ajustes razonables del art. 18 y condiciones particulares): sus resultados no son comparables con los del examen general.</p>`,
+      "Toda la universidad (no cambia con los filtros).", D.periodo);
     h += `<div class="aviso-info"><b>Sin examen</b><span>El SGA registra el puntaje de postulación de todos los habilitados: en quienes no rindieron, corresponde a la nota de grado y al puntaje adicional, con el examen en cero. Así, ${n0(a.sin_examen_final500)} habilitados sin examen registran ${MIN} o más, aunque no alcanzan el mínimo de ${MIN} puntos en el examen (art. 20).</span></div>`;
     return h;
   }
@@ -283,6 +290,7 @@
       <li><b>Estados:</b> Habilitado (incluye a los condicionados) puede rendir el examen; No registrado y No habilitado no lo rinden.</li>
       <li><b>Rindieron:</b> habilitados con un intento finalizado del examen. Los porcentajes de puntaje se calculan sobre quienes rindieron.</li>
       <li><b>Examen:</b> 50 preguntas de 20 puntos (1.000 en total): Matemáticas y Lógica 13 (260), Lenguaje y Comunicación 13 (260), Ciencias Naturales 12 (240) y Ciencias Sociales e Historia 12 (240). Se usa el puntaje oficial registrado en el SGA.</li>
+      <li><b>Aulas:</b> ${D.config.aulas} aulas virtuales con la misma configuración (${D.config.limite_min[0]} minutos, un intento, navegación secuencial): 36 del examen general y aulas específicas para postulantes con discapacidad (intelectual, visual y auditiva), residentes en Galápagos, personas privadas de la libertad y postulantes del aula de extranjeros, con formas distintas del examen.</li>
       <li><b>Mínimo:</b> ${MIN} de 1.000 puntos para continuar en el proceso de admisión (art. 20 del Reglamento de Admisión y Nivelación de la UNEMI).</li>
       <li><b>Puntaje de postulación:</b> 50% nota de grado (sobre 1.000) + 50% examen + puntaje adicional por acciones afirmativas (arts. 23 y 27).</li>
       <li><b>% de logro por materia:</b> puntaje promedio de la materia ÷ su puntaje máximo.</li>
