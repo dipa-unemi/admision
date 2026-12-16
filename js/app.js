@@ -173,7 +173,7 @@
   function resumen(x) {
     if (x.supr) return "";
     const no = x.rin - x.sob, pa = pr(x.sob, x.rin);
-    const aprob = `<div class="rs-box"><div class="rs-lbl">Resultado del examen</div>
+    const aprob = `<div class="rs-box"><div class="rs-lbl">Resultado del examen ${info(`El examen vale 1.000 puntos. Aprobaron = obtuvieron ${MIN} puntos o más, el mínimo para continuar en el proceso (art. 20 del Reglamento de Admisión y Nivelación). No aprobaron = menos de ${MIN}. Los porcentajes se calculan sobre quienes rindieron el examen: aprobaron ÷ rindieron × 100.`)}</div>
       <div class="rs-dos"><div><span class="rs-num az">${n0(x.sob)}</span><span class="rs-sub"><b>Aprobaron</b> (${MIN} o más)<br>${pct(pa)} de quienes rindieron</span></div>
       <div><span class="rs-num na">${n0(no)}</span><span class="rs-sub"><b>No aprobaron</b> (menos de ${MIN})<br>${pct(100 - pa)} de quienes rindieron</span></div></div>
       <div class="dual rs-bar"><i style="width:${pa}%;background:var(--alto)"></i><i style="width:${100 - pa}%;background:var(--bajo)"></i></div>
@@ -183,16 +183,16 @@
     if (!st.car) {
       const rk = ranking();
       des = rk.length < 2 ? `<div class="rs-box"><div class="rs-lbl">Desempeño por carrera</div><p class="rs-sub">No hay carreras con ${MINCAR} o más postulantes que rindieron en esta selección.</p></div>` :
-        `<div class="rs-box"><div class="rs-lbl">Desempeño por carrera <small>(% que aprobó)</small></div>
+        `<div class="rs-box"><div class="rs-lbl">Desempeño por carrera <small>(% que aprobó)</small> ${info(`Carrera con el mayor y con el menor % de estudiantes que obtuvieron ${MIN} o más, sobre quienes rindieron. Solo se comparan carreras con ${MINCAR} o más postulantes que rindieron, para que un grupo muy pequeño no aparezca como extremo.`)}</div>
         <div class="rs-item az" data-car="${esc(rk[0].c.id)}"><span class="rs-tag az">Mejor desempeño</span><b>${esc(carNom(rk[0].c))}</b><span class="rs-pct">${pct(rk[0].p)}</span><small>${rk[0].c.fac} | ${n0(rk[0].c.sob)} de ${n0(rk[0].c.rin)} aprobaron</small></div>
         <div class="rs-item na" data-car="${esc(rk[rk.length - 1].c.id)}"><span class="rs-tag na">Menor desempeño</span><b>${esc(carNom(rk[rk.length - 1].c))}</b><span class="rs-pct">${pct(rk[rk.length - 1].p)}</span><small>${rk[rk.length - 1].c.fac} | ${n0(rk[rk.length - 1].c.sob)} de ${n0(rk[rk.length - 1].c.rin)} aprobaron</small></div></div>`;
     } else {
-      des = `<div class="rs-box"><div class="rs-lbl">Desempeño por materia <small>(% de logro)</small></div>
+      des = `<div class="rs-box"><div class="rs-lbl">Desempeño por materia <small>(% de logro)</small> ${info("% de logro = puntaje promedio obtenido en la materia ÷ puntaje máximo de la materia × 100. Ejemplo: 80 de 260 puntos = 30,8%.")}</div>
         <div class="rs-item az"><span class="rs-tag az">Mejor desempeño</span><b>${ms[0].m.nombre}</b><span class="rs-pct">${pct(ms[0].v)}</span><small>puntaje promedio ${f1(ms[0].v * ms[0].m.maximo / 100)} de ${ms[0].m.maximo}</small></div>
         <div class="rs-item na"><span class="rs-tag na">Menor desempeño</span><b>${ms[3].m.nombre}</b><span class="rs-pct">${pct(ms[3].v)}</span><small>puntaje promedio ${f1(ms[3].v * ms[3].m.maximo / 100)} de ${ms[3].m.maximo}</small></div></div>`;
     }
     const caida = D.materias.map(m => ({ m, b: (x.baj || {})[m.clave] })).sort((a, b) => b.b - a.b);
-    const mat = `<div class="rs-box"><div class="rs-lbl">Materia donde más se cayeron</div>
+    const mat = `<div class="rs-box"><div class="rs-lbl">Materia donde más se cayeron ${info("Porcentaje de quienes rindieron que obtuvo menos de la mitad del puntaje de cada materia. Ejemplo: Matemáticas y Lógica vale 260 puntos; se cuenta a quienes sacaron menos de 130.")}</div>
       <div class="rs-mat"><span class="rs-num na">${pct(caida[0].b)}</span><span class="rs-sub">obtuvo menos de la mitad del puntaje en <b>${caida[0].m.nombre}</b></span></div>
       <div class="rs-lista">${caida.map(o => `<div class="rs-fila"><span>${o.m.nombre}</span><span class="rs-mini"><i style="width:${o.b}%;background:${o.b >= 50 ? "var(--bajo)" : "var(--alto)"}"></i></span><b>${pct(o.b)}</b></div>`).join("")}</div>
       <div class="rs-pie">% de quienes rindieron con menos de la mitad del puntaje de la materia</div></div>`;
@@ -222,7 +222,7 @@
     const rk = st.car ? [] : ranking();
     if (rk.length >= 10) h += `<div class="grid2">${panel("Carreras con mejor desempeño", top5(rk, true), `% que aprobó (${MIN} o más). Carreras con ${MINCAR} o más postulantes que rindieron.`, D.periodo)}
       ${panel("Carreras con menor desempeño", top5(rk, false), `% que aprobó (${MIN} o más). Carreras con ${MINCAR} o más postulantes que rindieron.`, D.periodo)}</div>`;
-    h += panel("Logro por materia del examen", materias(x), "% de logro = puntaje promedio de la materia ÷ puntaje máximo de la materia. La línea marca el 50%.", D.periodo);
+    h += panel("Logro por materia del examen", materias(x), "% de logro = puntaje promedio de la materia ÷ puntaje máximo de la materia. La línea marca el 50%.", D.periodo, "Qué parte del puntaje posible de cada materia obtuvieron en promedio quienes rindieron. Ejemplo: 80 de 260 puntos = 30,8%. No es el % de estudiantes que aprobó.");
     h += lectura(lecturaGeneral(x));
     return h;
   }
@@ -248,24 +248,32 @@
       const p = k.supr ? null : pr(k.sob, k.rin);
       return `<tr data-car="${esc(k.id)}" class="${k.id === st.car ? "sel" : ""}"><td class="ind">${esc(k.car)}</td><td>${k.fac}</td><td>${k.mod}</td>
         <td class="n">${n0(k.ins)}</td><td class="n">${n0(k.hab)}</td><td class="n">${n0(k.rin)}</td><td class="n">${pct(pr(k.rin, k.hab))}</td>
-        <td class="n">${k.supr ? SUPR : n0(k.sob)}</td><td class="n"><b>${k.supr ? "—" : pct(p)}</b></td><td style="min-width:110px">${k.supr ? "" : `<div class="dual"><i style="width:${100 - p}%;background:var(--bajo)"></i><i style="width:${p}%;background:var(--alto)"></i></div>`}</td>
+        <td class="n">${k.supr ? SUPR : n0(k.sob)}</td><td class="n"${k.supr ? "" : ` data-tip="${esc(`<div class="tt">${esc(carNom(k))}</div><div class="r"><b>${pct(p)}</b>&nbsp;<span>aprobó: ${n0(k.sob)} de ${n0(k.rin)} que rindieron sacaron ${MIN} o más</span></div>`)}"`}><b>${k.supr ? "—" : pct(p)}</b></td><td style="min-width:110px">${k.supr ? "" : `<div class="dual"><i style="width:${100 - p}%;background:var(--bajo)"></i><i style="width:${p}%;background:var(--alto)"></i></div>`}</td>
         <td class="n">${k.supr ? "—" : f1(k.prom)}</td></tr>`;
     }).join("");
-    h += panel(`Carreras (${cs.length})`, `<div class="tbl-wrap"><table class="res"><thead><tr><th>Carrera</th><th>Facultad</th><th>Modalidad</th><th class="n">Inscritos</th><th class="n">Habilitados</th><th class="n">Rindieron</th><th class="n">% rindió</th><th class="n">≥ ${MIN}</th><th class="n">% ≥ ${MIN}</th><th>&lt; ${MIN} / ≥ ${MIN}</th><th class="n">Promedio</th></tr></thead><tbody>${filas}</tbody></table></div>`,
-      `Primera opción de postulación. % rindió sobre habilitados; % ≥ ${MIN} sobre quienes rindieron. Pulse una fila para ver la carrera.`, D.periodo);
+    h += panel(`Carreras (${cs.length})`, `<div class="tbl-wrap"><table class="res"><thead><tr><th>Carrera</th><th>Facultad</th><th>Modalidad</th>
+      <th class="n">Inscritos ${info("Postulantes que se inscribieron en el SGA con esta carrera como primera opción.")}</th>
+      <th class="n">Habilitados ${info("Inscritos con estado Habilitado: son los que pueden rendir el examen.")}</th>
+      <th class="n">Rindieron ${info("Habilitados que rindieron el examen (tienen un intento finalizado en el aula virtual).")}</th>
+      <th class="n">% rindió ${info("Rindieron ÷ habilitados × 100. Ejemplo: 80 de 100 habilitados rindieron = 80%.")}</th>
+      <th class="n">Aprobaron ${info(`Número de estudiantes que obtuvieron ${MIN} puntos o más en el examen (sobre 1.000). Es el mínimo para continuar en el proceso (art. 20 del Reglamento de Admisión y Nivelación).`)}</th>
+      <th class="n">% aprobó ${info(`Aprobaron ÷ rindieron × 100. Ejemplo: si 100 estudiantes rindieron y 60 sacaron ${MIN} o más, el % aprobó es 60%. Quien no rindió no se cuenta.`)}</th>
+      <th>No aprobó / aprobó ${info(`Barra de quienes rindieron: en naranja los que sacaron menos de ${MIN}; en azul los que sacaron ${MIN} o más.`)}</th>
+      <th class="n">Promedio ${info("Puntaje promedio del examen de quienes rindieron, sobre 1.000 puntos.")}</th></tr></thead><tbody>${filas}</tbody></table></div>`,
+      `Primera opción de postulación. Aprobaron = ${MIN} puntos o más en el examen. Pase el cursor por la «i» de cada columna para ver cómo se calcula. Pulse una fila para ver la carrera.`, D.periodo);
     return h;
   }
 
   function vMaterias() {
     const x = actual(), cs = carrerasFiltradas().slice().sort((a, b) => a.car.localeCompare(b.car));
     let h = vhead("mat", "Materias del examen", `${etiqueta()} | 50 preguntas de 20 puntos: Matemáticas y Lógica 13, Lenguaje y Comunicación 13, Ciencias Naturales 12, Ciencias Sociales e Historia 12`);
-    h += panel("Logro por materia", materias(x), "% de logro = puntaje promedio ÷ puntaje máximo de la materia.", D.periodo);
+    h += panel("Logro por materia", materias(x), "% de logro = puntaje promedio ÷ puntaje máximo de la materia. Ejemplo: 80 de 260 puntos = 30,8%.", D.periodo, "Qué parte del puntaje posible de cada materia obtuvieron en promedio quienes rindieron. No es el % de estudiantes que aprobó.");
     const filas = cs.map(c => `<tr data-car="${esc(c.id)}"><th class="rc">${esc(c.car)} <small style="color:var(--ink3)">${c.mod.toLowerCase()} | ${c.fac}</small></th>` +
-      D.materias.map(m => c.supr ? '<td class="na">n &lt; 10</td>' : `<td style="${colorLogro(c.mat[m.clave])}">${f1(c.mat[m.clave])}</td>`).join("") +
-      (c.supr ? '<td class="na">—</td>' : `<td style="${colorLogro(c.prom / 10)}">${f1(c.prom / 10)}</td>`) + "</tr>").join("");
+      D.materias.map(m => c.supr ? '<td class="na">n &lt; 10</td>' : `<td style="${colorLogro(c.mat[m.clave])}" data-tip="${esc(`<div class="tt">${esc(carNom(c))}</div><div class="r"><b>${pct(c.mat[m.clave])}</b>&nbsp;<span>de logro en ${m.nombre}</span></div><div class="nota">En promedio sacaron ${f1(c.mat[m.clave] * m.maximo / 100)} de los ${m.maximo} puntos posibles de la materia (${m.preguntas} preguntas de 20 puntos).</div>`)}">${f1(c.mat[m.clave])}%</td>`).join("") +
+      (c.supr ? '<td class="na">—</td>' : `<td style="${colorLogro(c.prom / 10)}" data-tip="${esc(`<div class="tt">${esc(carNom(c))}</div><div class="r"><b>${pct(c.prom / 10)}</b>&nbsp;<span>de logro en el examen completo</span></div><div class="nota">Puntaje promedio ${f1(c.prom)} de 1.000 puntos.</div>`)}">${f1(c.prom / 10)}%</td>`) + "</tr>").join("");
     const ley = `<div class="legend"><span><i class="box" style="background:#ea7d06"></i>menos de 40%</span><span><i class="box" style="background:#fbc690"></i>40 a 49%</span><span><i class="box" style="background:#e2eef5;border:1px solid var(--edge2)"></i>50 a 59%</span><span><i class="box" style="background:#4597bf"></i>60 a 69%</span><span><i class="box" style="background:#1c3247"></i>70% o más</span></div>`;
-    h += panel("% de logro por carrera y materia", ley + `<div class="tbl-wrap"><table class="calor"><thead><tr><th class="rc">Carrera</th>${D.materias.map(m => `<th>${m.nombre}</th>`).join("")}<th>Examen</th></tr></thead><tbody>${filas}</tbody></table></div>`,
-      "Pulse una carrera para filtrar el tablero.", D.periodo);
+    h += panel("% de logro por carrera y materia", `<div class="aviso-info"><b>Qué es el % de logro</b><span>Es qué parte del puntaje posible de la materia obtuvieron, en promedio, los estudiantes de la carrera. Ejemplo: Matemáticas y Lógica vale 260 puntos; si en una carrera el promedio fue 80 puntos, el logro es 80 ÷ 260 = 30,8%. No es el % de estudiantes que aprobó. Pase el cursor por cada celda para ver los puntos.</span></div>` + ley + `<div class="tbl-wrap"><table class="calor"><thead><tr><th class="rc">Carrera</th>${D.materias.map(m => `<th>${m.nombre} ${info(`Máximo ${m.maximo} puntos (${m.preguntas} preguntas de 20 puntos). % de logro = puntaje promedio de la carrera en la materia ÷ ${m.maximo} × 100.`)}</th>`).join("")}<th>Examen ${info("Puntaje promedio del examen completo ÷ 1.000 × 100.")}</th></tr></thead><tbody>${filas}</tbody></table></div>`,
+      "Pulse una carrera para filtrar el tablero.", D.periodo, "% de logro = puntaje promedio obtenido ÷ puntaje máximo de la materia × 100.");
     return h;
   }
 
