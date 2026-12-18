@@ -166,7 +166,7 @@
         <span class="ht"><span class="hf" style="width:${v}%;background:${v < 50 ? "var(--bajo)" : "var(--alto)"}"></span><span class="hg" style="left:50%"></span></span></div>`;
     }).join("") + "</div>";
   }
-  // ---- resumen "a primera vista": aprobados, mejor/menor desempeño y materia donde más se cayeron
+  // ---- resumen "a primera vista": aprobados, mejor/menor desempeño y materia con mayor deserción
   const MINCAR = 30;  // carreras con al menos 30 que rindieron entran al ranking
   function ranking() {
     return carrerasFiltradas().filter(c => !c.supr && c.rin >= MINCAR).map(c => ({ c, p: pr(c.sob, c.rin) })).sort((a, b) => b.p - a.p);
@@ -193,7 +193,7 @@
         <div class="rs-item na"><span class="rs-tag na">Menor desempeño</span><b>${ms[3].m.nombre}</b><span class="rs-pct">${pct(ms[3].v)}</span><small>puntaje promedio ${f1(ms[3].v * ms[3].m.maximo / 100)} de ${ms[3].m.maximo}</small></div></div>`;
     }
     const caida = D.materias.map(m => ({ m, b: (x.baj || {})[m.clave] })).sort((a, b) => b.b - a.b);
-    const mat = `<div class="rs-box"><div class="rs-lbl">Materia donde más se cayeron ${info("Porcentaje de quienes rindieron que obtuvo menos de la mitad del puntaje de cada materia. Ejemplo: Matemáticas y Lógica vale 260 puntos; se cuenta a quienes sacaron menos de 130.")}</div>
+    const mat = `<div class="rs-box"><div class="rs-lbl">Materia con mayor deserción ${info("Porcentaje de quienes rindieron que obtuvo menos de la mitad del puntaje de cada materia. Ejemplo: Matemáticas y Lógica vale 260 puntos; se cuenta a quienes sacaron menos de 130.")}</div>
       <div class="rs-mat"><span class="rs-num na">${pct(caida[0].b)}</span><span class="rs-sub">obtuvo menos de la mitad del puntaje en <b>${caida[0].m.nombre}</b></span></div>
       <div class="rs-lista">${caida.map(o => `<div class="rs-fila"><span>${o.m.nombre}</span><span class="rs-mini"><i style="width:${o.b}%;background:${o.b >= 50 ? "var(--bajo)" : "var(--alto)"}"></i></span><b>${pct(o.b)}</b></div>`).join("")}</div>
       <div class="rs-pie">% de quienes rindieron con menos de la mitad del puntaje de la materia</div></div>`;
