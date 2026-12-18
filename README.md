@@ -40,8 +40,8 @@ en modalidad en línea, presencial, semipresencial e híbrida.
   Reglamento de Admisión y Nivelación de la UNEMI).
 
 Los datos son agregados por facultad, modalidad y carrera: el tablero no contiene
-información de personas (ni nombres ni cédulas). Los resultados de grupos con menos de 10
+información de personas (ni nombres ni cédulas). Los resultados de grupos con menos de 5
 postulantes que rindieron el examen no se publican (con supresión complementaria, para que
-no puedan deducirse restando) y las categorías del perfil con menos de 10 inscritos se
+no puedan deducirse restando) y las categorías del perfil con menos de 5 inscritos se
 agrupan en «Otros». Estos umbrales se aplican al generar `data/adm-data.js`, no solo en la
 pantalla.

@@ -14,8 +14,9 @@
   const f2 = x => x == null ? "—" : x.toLocaleString("es-EC", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const pct = x => x == null ? "—" : f1(x) + "%";
   const pr = (a, b) => b ? 100 * a / b : null;
-  const SUPR = '<span class="supr" data-tip="Menos de 10 postulantes rindieron el examen en este grupo: sus resultados no se publican para proteger la confidencialidad.">n &lt; 10</span>';
-  const SUPRC = '<span class="supr" data-tip="No se publica para que el resultado de un grupo con menos de 10 postulantes no pueda deducirse restando del total (supresión complementaria).">reservado</span>';
+  const U = D.umbral;  // umbral de confidencialidad (scripts/exportar_dashboard.py)
+  const SUPR = `<span class="supr" data-tip="Menos de ${U} postulantes rindieron el examen en este grupo: sus resultados no se publican para proteger la confidencialidad.">n &lt; ${U}</span>`;
+  const SUPRC = `<span class="supr" data-tip="No se publica para que el resultado de un grupo con menos de ${U} postulantes no pueda deducirse restando del total (supresión complementaria).">reservado</span>`;
   const facNom = k => (D.facultades.find(f => f.clave === k) || {}).nombre || k;
   const carNom = c => `${c.car} (${c.mod.toLowerCase()})`;
   const ico = {
@@ -149,7 +150,7 @@
     }).join("") + "</div>";
   }
   function histograma(x) {
-    if (x.supr) return `<div class="empty"><b>Sin datos publicables</b>Menos de 10 postulantes rindieron en esta selección.</div>`;
+    if (x.supr) return `<div class="empty"><b>Sin datos publicables</b>Menos de ${U} postulantes rindieron en esta selección.</div>`;
     const mx = Math.max(...x.bandas), corte = D.bandas.findIndex(b => +b.split("-")[0] >= MIN);
     const cols = D.bandas.map((b, i) => `<div class="hcol" data-tip="${esc(`<div class="tt">${b} puntos</div><div class="r"><b>${n0(x.bandas[i])}</b>&nbsp;<span>postulantes (${pct(pr(x.bandas[i], x.rin))})</span></div>`)}"><b>${pct(pr(x.bandas[i], x.rin))}</b><i style="height:${mx ? 100 * x.bandas[i] / mx * .82 : 0}%;background:${i < corte ? "var(--bajo)" : "var(--alto)"}"></i></div>`).join("");
     return `<div class="legend"><span><i class="box" style="background:var(--bajo)"></i>Menos de ${MIN}</span><span><i class="box" style="background:var(--alto)"></i>${MIN} o más</span></div>
@@ -157,7 +158,7 @@
       <div class="histo-x">${D.bandas.map(b => `<span>${b}</span>`).join("")}</div>`;
   }
   function materias(x) {
-    if (x.supr) return `<div class="empty"><b>Sin datos publicables</b>Menos de 10 postulantes rindieron en esta selección.</div>`;
+    if (x.supr) return `<div class="empty"><b>Sin datos publicables</b>Menos de ${U} postulantes rindieron en esta selección.</div>`;
     return '<div class="hb">' + D.materias.map(m => {
       const v = x.mat[m.clave];
       return `<div class="hrow" data-tip="${esc(`<div class="tt">${m.nombre}</div><div class="r"><b>${pct(v)}</b>&nbsp;<span>de logro (${f1(v * m.maximo / 100)} de ${m.maximo} puntos)</span></div><div class="nota">${m.preguntas} preguntas de 20 puntos</div>`)}">
@@ -227,7 +228,7 @@
     return h;
   }
   function lecturaGeneral(x) {
-    if (x.supr) return ["La selección tiene menos de 10 postulantes que rindieron: no se publican sus resultados."];
+    if (x.supr) return [`La selección tiene menos de ${U} postulantes que rindieron: no se publican sus resultados.`];
     const li = [`Rindió el examen el <b>${pct(pr(x.rin, x.hab))}</b> de los habilitados (${n0(x.rin)} de ${n0(x.hab)}); los demás no registran intento y no pueden continuar en el proceso.`,
       `Alcanzó el mínimo de ${MIN} puntos el <b>${pct(pr(x.sob, x.rin))}</b> de quienes rindieron. El puntaje promedio fue ${f1(x.prom)} y la mediana ${f1(x.med)}.`];
     const ms = D.materias.map(m => [m, x.mat[m.clave]]).sort((a, b) => a[1] - b[1]);
@@ -269,7 +270,7 @@
     let h = vhead("mat", "Materias del examen", `${etiqueta()} | 50 preguntas de 20 puntos: Matemáticas y Lógica 13, Lenguaje y Comunicación 13, Ciencias Naturales 12, Ciencias Sociales e Historia 12`);
     h += panel("Logro por materia", materias(x), "% de logro = puntaje promedio ÷ puntaje máximo de la materia. Ejemplo: 80 de 260 puntos = 30,8%.", D.periodo, "Qué parte del puntaje posible de cada materia obtuvieron en promedio quienes rindieron. No es el % de estudiantes que aprobó.");
     const filas = cs.map(c => `<tr data-car="${esc(c.id)}"><th class="rc">${esc(c.car)} <small style="color:var(--ink3)">${c.mod.toLowerCase()} | ${c.fac}</small></th>` +
-      D.materias.map(m => c.supr ? '<td class="na">n &lt; 10</td>' : `<td style="${colorLogro(c.mat[m.clave])}" data-tip="${esc(`<div class="tt">${esc(carNom(c))}</div><div class="r"><b>${pct(c.mat[m.clave])}</b>&nbsp;<span>de logro en ${m.nombre}</span></div><div class="nota">En promedio sacaron ${f1(c.mat[m.clave] * m.maximo / 100)} de los ${m.maximo} puntos posibles de la materia (${m.preguntas} preguntas de 20 puntos).</div>`)}">${f1(c.mat[m.clave])}%</td>`).join("") +
+      D.materias.map(m => c.supr ? `<td class="na">n &lt; ${U}</td>` : `<td style="${colorLogro(c.mat[m.clave])}" data-tip="${esc(`<div class="tt">${esc(carNom(c))}</div><div class="r"><b>${pct(c.mat[m.clave])}</b>&nbsp;<span>de logro en ${m.nombre}</span></div><div class="nota">En promedio sacaron ${f1(c.mat[m.clave] * m.maximo / 100)} de los ${m.maximo} puntos posibles de la materia (${m.preguntas} preguntas de 20 puntos).</div>`)}">${f1(c.mat[m.clave])}%</td>`).join("") +
       (c.supr ? '<td class="na">—</td>' : `<td style="${colorLogro(c.prom / 10)}" data-tip="${esc(`<div class="tt">${esc(carNom(c))}</div><div class="r"><b>${pct(c.prom / 10)}</b>&nbsp;<span>de logro en el examen completo</span></div><div class="nota">Puntaje promedio ${f1(c.prom)} de 1.000 puntos.</div>`)}">${f1(c.prom / 10)}%</td>`) + "</tr>").join("");
     const ley = `<div class="legend"><span><i class="box" style="background:#ea7d06"></i>menos de 40%</span><span><i class="box" style="background:#fbc690"></i>40 a 49%</span><span><i class="box" style="background:#e2eef5;border:1px solid var(--edge2)"></i>50 a 59%</span><span><i class="box" style="background:#4597bf"></i>60 a 69%</span><span><i class="box" style="background:#1c3247"></i>70% o más</span></div>`;
     h += panel("% de logro por carrera y materia", `<div class="aviso-info"><b>Qué es el % de logro</b><span>Es qué parte del puntaje posible de la materia obtuvieron, en promedio, los estudiantes de la carrera. Ejemplo: Matemáticas y Lógica vale 260 puntos; si en una carrera el promedio fue 80 puntos, el logro es 80 ÷ 260 = 30,8%. No es el % de estudiantes que aprobó. Pase el cursor por cada celda para ver los puntos.</span></div>` + ley + `<div class="tbl-wrap"><table class="calor"><thead><tr><th class="rc">Carrera</th>${D.materias.map(m => `<th>${m.nombre} ${info(`Máximo ${m.maximo} puntos (${m.preguntas} preguntas de 20 puntos). % de logro = puntaje promedio de la carrera en la materia ÷ ${m.maximo} × 100.`)}</th>`).join("")}<th>Examen ${info("Puntaje promedio del examen completo ÷ 1.000 × 100.")}</th></tr></thead><tbody>${filas}</tbody></table></div>`,
@@ -288,7 +289,7 @@
       const a = (carSel() ? ambito(carSel().fac, carSel().mod) : ambito()).apl;
       const g = a ? `<table class="res"><thead><tr><th>Nota de grado</th><th class="n">Rindieron</th><th class="n">Promedio examen</th><th class="n">% ≥ ${MIN}</th></tr></thead><tbody>` +
         a.grado.map(r => `<tr><td>${r.g}</td><td class="n">${n0(r.rin)}</td><td class="n">${r.supr ? SUPR : f1(r.prom)}</td><td class="n">${r.supr ? "—" : pct(pr(r.sob, r.rin))}</td></tr>`).join("") +
-        `</tbody></table><p class="nota-pie">Correlación entre la nota de grado y el puntaje del examen: ${f2(a.corr)}${carSel() ? " (ámbito de la facultad y modalidad de la carrera)" : ""}.</p>` : "";
+        `</tbody></table><p class="nota-pie">Correlación entre la nota de grado y el puntaje del examen (Pearson; examen general, con nota de grado registrada): ${f2(a.corr)}${carSel() ? " (ámbito de la facultad y modalidad de la carrera)" : ""}. «Sin nota registrada»: nota de grado en cero o vacía en el SGA.</p>` : "";
       h += `<div class="grid2">${panel("Estadísticos", t, "Puntaje del examen sobre 1.000. Puntaje de postulación: 50% nota de grado + 50% examen + puntaje adicional por acciones afirmativas.", D.periodo)}
         ${panel("Resultado del examen según la nota de grado", g, "La nota de grado del bachillerato es el otro componente del puntaje de postulación.", D.periodo)}</div>`;
     }
@@ -305,16 +306,16 @@
       <td class="n">${g.supr ? SUPR : n0(g.sob)}</td><td class="n"><b>${g.supr ? "—" : pct(pr(g.sob, g.rin))}</b></td><td class="n">${g.supr ? "—" : f1(g.prom)}</td></tr>`).join("");
     const barras = P.grupos.filter(g => !g.supr).map(g => ({ key: g.g, nom: g.g, x: g }));
     h += `<div class="grid2 wl">${panel(P.nombre, `<div class="tbl-wrap"><table class="res"><thead><tr><th>${P.nombre}</th><th class="n">Inscritos</th><th class="n">Habilitados</th><th class="n">Rindieron</th><th class="n">% rindió</th><th class="n">≥ ${MIN}</th><th class="n">% ≥ ${MIN}</th><th class="n">Promedio</th></tr></thead><tbody>${filas}</tbody></table></div>`,
-      "Grupos con menos de 10 inscritos se agrupan en «Otros»; con menos de 10 que rindieron, no se publican sus resultados.", D.periodo)}
+      `Grupos con menos de ${U} inscritos se agrupan en «Otros»; con menos de ${U} que rindieron, no se publican sus resultados.`, D.periodo)}
       ${panel(`% con ${MIN} o más`, barraMin(barras, "data-g"), "Sobre quienes rindieron.", D.periodo)}</div>`;
-    h += `<p class="nota-pie">Condición socioeconómica y vulnerabilidad son marcas del SGA usadas para el puntaje adicional por acciones afirmativas. Provincia «Sin dato»: el SGA no registra la provincia del postulante. Los postulantes con discapacidad rindieron formas adaptadas del examen en aulas específicas (ajustes razonables del art. 18 del Reglamento): sus resultados no son comparables con los del examen general.</p>`;
+    h += `<p class="nota-pie">Condición socioeconómica y vulnerabilidad son marcas del SGA usadas para el puntaje adicional por acciones afirmativas. Género «Otras identidades»: agrupa los registros del SGA trans femenina, trans masculino y «No sabe / No responde». Provincia «Sin dato»: el SGA no registra la provincia del postulante. Los postulantes con discapacidad rindieron formas adaptadas del examen en aulas específicas (ajustes razonables del art. 18 del Reglamento): sus resultados no son comparables con los del examen general.</p>`;
     return h;
   }
 
   function vApl() {
     const a = carSel() ? ambito(carSel().fac, carSel().mod).apl : ambito().apl;
     let h = vhead("apl", "Aplicación del examen", `${carSel() ? esc(carSel().fac) + " | modalidad " + carSel().mod.toLowerCase() : etiqueta()} | EXAMEN ADMISIÓN 2S.2026 en el aula virtual de admisión (Moodle)`);
-    if (!a) return h + '<div class="empty"><b>Sin datos publicables</b>Menos de 10 postulantes rindieron en esta selección.</div>';
+    if (!a) return h + `<div class="empty"><b>Sin datos publicables</b>Menos de ${U} postulantes rindieron en esta selección.</div>`;
     h += `<div class="kpis k3">${kpi("Aulas virtuales", D.config.aulas, `${D.config.limite_min[0]} minutos | un intento | duración promedio ${f1(D.config.duracion_prom)} min`, "apl", "Todas las aulas tuvieron la misma configuración: tiempo máximo, un solo intento, una pregunta por página y navegación secuencial.")}
       ${kpi("Preguntas sin responder", n0(a.sin_resp), `${pct(pr(a.sin_resp, a.preguntas))} de ${n0(a.preguntas)} preguntas`, "alert", "Preguntas del intento que el postulante dejó sin respuesta (se califican con 0).")}
       ${kpi("Postulantes con alguna sin responder", n0(a.con_sin_resp), `${pct(pr(a.con_sin_resp, a.preguntas / 50))} de quienes rindieron`, "users")}</div>`;
