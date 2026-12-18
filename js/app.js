@@ -261,7 +261,7 @@
       <th class="n">% aprobó ${info(`Aprobaron ÷ rindieron × 100. Ejemplo: si 100 estudiantes rindieron y 60 sacaron ${MIN} o más, el % aprobó es 60%. Quien no rindió no se cuenta.`)}</th>
       <th>No aprobó / aprobó ${info(`Barra de quienes rindieron: en naranja los que sacaron menos de ${MIN}; en azul los que sacaron ${MIN} o más.`)}</th>
       <th class="n">Promedio ${info("Puntaje promedio del examen de quienes rindieron, sobre 1.000 puntos.")}</th></tr></thead><tbody>${filas}</tbody></table></div>`,
-      `Primera opción de postulación. Aprobaron = ${MIN} puntos o más en el examen. Pase el cursor por la «i» de cada columna para ver cómo se calcula. Pulse una fila para ver la carrera.`, D.periodo);
+      `Primera opción de postulación. Aprobaron = ${MIN} puntos o más en el examen. Pase el cursor por la “i” de cada columna para ver cómo se calcula. Pulse una fila para ver la carrera.`, D.periodo);
     return h;
   }
 
@@ -289,7 +289,7 @@
       const a = (carSel() ? ambito(carSel().fac, carSel().mod) : ambito()).apl;
       const g = a ? `<table class="res"><thead><tr><th>Nota de grado</th><th class="n">Rindieron</th><th class="n">Promedio examen</th><th class="n">% ≥ ${MIN}</th></tr></thead><tbody>` +
         a.grado.map(r => `<tr><td>${r.g}</td><td class="n">${n0(r.rin)}</td><td class="n">${r.supr ? SUPR : f1(r.prom)}</td><td class="n">${r.supr ? "—" : pct(pr(r.sob, r.rin))}</td></tr>`).join("") +
-        `</tbody></table><p class="nota-pie">Correlación entre la nota de grado y el puntaje del examen (Pearson; examen general, con nota de grado registrada): ${f2(a.corr)}${carSel() ? " (ámbito de la facultad y modalidad de la carrera)" : ""}. «Sin nota registrada»: nota de grado en cero o vacía en el SGA.</p>` : "";
+        `</tbody></table><p class="nota-pie">Correlación entre la nota de grado y el puntaje del examen (Pearson; examen general, con nota de grado registrada): ${f2(a.corr)}${carSel() ? " (ámbito de la facultad y modalidad de la carrera)" : ""}. “Sin nota registrada”: nota de grado en cero o vacía en el SGA.</p>` : "";
       h += `<div class="grid2">${panel("Estadísticos", t, "Puntaje del examen sobre 1.000. Puntaje de postulación: 50% nota de grado + 50% examen + puntaje adicional por acciones afirmativas.", D.periodo)}
         ${panel("Resultado del examen según la nota de grado", g, "La nota de grado del bachillerato es el otro componente del puntaje de postulación.", D.periodo)}</div>`;
     }
@@ -306,9 +306,9 @@
       <td class="n">${g.supr ? SUPR : n0(g.sob)}</td><td class="n"><b>${g.supr ? "—" : pct(pr(g.sob, g.rin))}</b></td><td class="n">${g.supr ? "—" : f1(g.prom)}</td></tr>`).join("");
     const barras = P.grupos.filter(g => !g.supr).map(g => ({ key: g.g, nom: g.g, x: g }));
     h += `<div class="grid2 wl">${panel(P.nombre, `<div class="tbl-wrap"><table class="res"><thead><tr><th>${P.nombre}</th><th class="n">Inscritos</th><th class="n">Habilitados</th><th class="n">Rindieron</th><th class="n">% rindió</th><th class="n">≥ ${MIN}</th><th class="n">% ≥ ${MIN}</th><th class="n">Promedio</th></tr></thead><tbody>${filas}</tbody></table></div>`,
-      `Grupos con menos de ${U} inscritos se agrupan en «Otros»; con menos de ${U} que rindieron, no se publican sus resultados.`, D.periodo)}
+      `Grupos con menos de ${U} inscritos se agrupan en “Otros”; con menos de ${U} que rindieron, no se publican sus resultados.`, D.periodo)}
       ${panel(`% con ${MIN} o más`, barraMin(barras, "data-g"), "Sobre quienes rindieron.", D.periodo)}</div>`;
-    h += `<p class="nota-pie">Condición socioeconómica y vulnerabilidad son marcas del SGA usadas para el puntaje adicional por acciones afirmativas. Género «Otras identidades»: agrupa los registros del SGA trans femenina, trans masculino y «No sabe / No responde». Provincia «Sin dato»: el SGA no registra la provincia del postulante. Los postulantes con discapacidad rindieron formas adaptadas del examen en aulas específicas (ajustes razonables del art. 18 del Reglamento): sus resultados no son comparables con los del examen general.</p>`;
+    h += `<p class="nota-pie">Condición socioeconómica y vulnerabilidad son marcas del SGA usadas para el puntaje adicional por acciones afirmativas. Género “Otras identidades”: agrupa los registros del SGA trans femenina, trans masculino y “No sabe / No responde”. Provincia “Sin dato”: el SGA no registra la provincia del postulante. Los postulantes con discapacidad rindieron formas adaptadas del examen en aulas específicas (ajustes razonables del art. 18 del Reglamento): sus resultados no son comparables con los del examen general.</p>`;
     return h;
   }
 
@@ -340,7 +340,7 @@
       <li><b>Mínimo:</b> ${MIN} de 1.000 puntos para continuar en el proceso de admisión (art. 20 del Reglamento de Admisión y Nivelación de la UNEMI).</li>
       <li><b>Puntaje de postulación:</b> 50% nota de grado (sobre 1.000) + 50% examen + puntaje adicional por acciones afirmativas (arts. 23 y 27).</li>
       <li><b>% de logro por materia:</b> puntaje promedio de la materia ÷ su puntaje máximo.</li>
-      <li><b>Confidencialidad:</b> el tablero solo contiene agregados (sin nombres, cédulas ni registros individuales). Los resultados de grupos con menos de ${D.umbral} postulantes que rindieron no se publican (con supresión complementaria) y las categorías de perfil con menos de ${D.umbral} inscritos se agrupan en «Otros».</li>
+      <li><b>Confidencialidad:</b> el tablero solo contiene agregados (sin nombres, cédulas ni registros individuales). Los resultados de grupos con menos de ${D.umbral} postulantes que rindieron no se publican (con supresión complementaria) y las categorías de perfil con menos de ${D.umbral} inscritos se agrupan en “Otros”.</li>
     </ul></div>`);
   }
 
